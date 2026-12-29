@@ -38,7 +38,7 @@ DEALING_RANGE_EQ_BAND_PCT = 5.0
 
 
 def get_klines(symbol=DEFAULT_SYMBOL, interval=DEFAULT_INTERVAL, limit=300):
-    """Funcion que descarga klines de Binance Futures, tipa columnas numericas y normaliza el tiempo a UTC-5."""
+    """Function that downloads Binance Futures klines, casts numeric columns, and normalizes time to UTC-5."""
     url = f"{BINANCE_FUTURES_URL}?symbol={symbol}&interval={interval}&limit={limit}"
     response = requests.get(url, timeout=10)
     response.raise_for_status()
@@ -66,7 +66,7 @@ def get_klines(symbol=DEFAULT_SYMBOL, interval=DEFAULT_INTERVAL, limit=300):
     for column in numeric_columns:
         df[column] = df[column].astype(float)
 
-    # Binance entrega timestamps absolutos (UTC). Aqui los convertimos a UTC-5 fijo.
+    # Binance provides absolute timestamps (UTC). Here we convert them to a fixed UTC-5.
     df["time"] = pd.to_datetime(df["open_time"], unit="ms", utc=True).dt.tz_convert(
         UTC_MINUS_5
     )
@@ -81,7 +81,7 @@ def get_liquidity_table(
     major_window=5,
     tolerance_pct=0.001,
 ):
-    """Funcion de conveniencia que devuelve una tabla de liquidez SMC lista para consumo por simbolo e intervalo."""
+    """Convenience function that returns an SMC liquidity table ready for use by symbol and interval."""
     df = get_klines(symbol=symbol, interval=interval, limit=limit)
     liquidity = build_smc_liquidity_table(
         df,
@@ -103,7 +103,7 @@ def _filter_recent_rows(
     latest_candle_index,
     candle_lookback=RECENT_CANDLE_LOOKBACK,
 ):
-    """Funcion auxiliar que limita una tabla a las filas mas recientes usando el indice de vela para enfoque operativo."""
+    """Helper function that limits a table to the most recent rows using the candle index for an operational view."""
     if source_df.empty or latest_candle_index is None:
         return source_df.copy()
 
@@ -116,7 +116,7 @@ def _filter_recent_rows(
 
 
 def _prepare_display_summary(liquidity_df, latest_candle_index=None):
-    """Funcion auxiliar que prepara la vista resumida de liquidez aplicando filtro temporal y orden por cercania al precio."""
+    """Helper function that prepares the summarized liquidity view by applying a time filter and sorting by price proximity."""
     if liquidity_df.empty:
         return liquidity_df.copy()
 
@@ -138,7 +138,7 @@ def _prepare_display_summary(liquidity_df, latest_candle_index=None):
 
 
 def _prepare_fvg_summary(fvg_df, latest_candle_index=None):
-    """Funcion auxiliar que prepara la vista resumida de FVG recientes priorizando zonas no llenadas y cercanas al precio."""
+    """Helper function that prepares the summarized view of recent FVGs, prioritizing unfilled zones near the price."""
     if fvg_df.empty:
         return fvg_df.copy()
 
@@ -160,7 +160,7 @@ def _prepare_fvg_summary(fvg_df, latest_candle_index=None):
 
 
 def _prepare_structure_summary(structure_df, latest_candle_index=None):
-    """Funcion auxiliar que prepara eventos estructurales recientes para tabla y grafica, ordenados por relevancia."""
+    """Helper function that prepares recent structural events for the table and chart, ordered by relevance."""
     if structure_df.empty:
         return structure_df.copy()
 
@@ -181,7 +181,7 @@ def _prepare_structure_summary(structure_df, latest_candle_index=None):
 
 
 def _prepare_dealing_range_summary(dealing_range_df):
-    """Funcion auxiliar que reduce la tabla de dealing range al contexto mas reciente para reporte y overlay."""
+    """Helper function that reduces the dealing range table to the most recent context for reporting and overlay."""
     if dealing_range_df.empty:
         return dealing_range_df.copy()
 
@@ -193,7 +193,7 @@ def _prepare_dealing_range_summary(dealing_range_df):
 
 
 def _prepare_probability_summary(probability_df):
-    """Funcion auxiliar que ordena la tabla de probabilidades para resaltar el objetivo de liquidez mas probable."""
+    """Helper function that sorts the probability table to highlight the most likely liquidity target."""
     if probability_df.empty:
         return probability_df.copy()
 
@@ -201,9 +201,9 @@ def _prepare_probability_summary(probability_df):
 
 
 def print_liquidity_summary(liquidity_df, rows=20, latest_candle_index=None):
-    """Funcion que imprime la tabla resumida de liquidez con columnas clave para lectura rapida de niveles activos."""
+    """Function that prints the summarized liquidity table with key columns for quickly reading active levels."""
     if liquidity_df.empty:
-        print("No se detectaron niveles de liquidez con la configuracion actual.")
+        print("No liquidity levels were detected with the current configuration.")
         return
 
     display_columns = [
@@ -229,9 +229,9 @@ def print_liquidity_summary(liquidity_df, rows=20, latest_candle_index=None):
 
 
 def print_fvg_summary(fvg_df, rows=20, latest_candle_index=None):
-    """Funcion que imprime la tabla resumida de FVG con estado de llenado, tamano de gap y distancia al precio actual."""
+    """Function that prints the summarized FVG table with fill status, gap size, and distance from the current price."""
     if fvg_df.empty:
-        print("No se detectaron Fair Value Gaps con la configuracion actual.")
+        print("No Fair Value Gaps were detected with the current configuration.")
         return
 
     display_columns = [
@@ -261,9 +261,9 @@ def print_fvg_summary(fvg_df, rows=20, latest_candle_index=None):
 
 
 def print_structure_summary(structure_df, rows=20, latest_candle_index=None):
-    """Funcion que imprime eventos BOS/CHoCH/MSS con metrica de ruptura y confirmacion de volumen."""
+    """Function that prints BOS/CHoCH/MSS (Market Structure Shifts) events with break metrics and volume confirmation."""
     if structure_df.empty:
-        print("No se detectaron eventos de market structure con la configuracion actual.")
+        print("No market structure events were detected with the current configuration.")
         return
 
     display_columns = [
@@ -299,9 +299,9 @@ def print_structure_summary(structure_df, rows=20, latest_candle_index=None):
 
 
 def print_dealing_range_summary(dealing_range_df):
-    """Funcion que imprime el dealing range vigente y la posicion del precio dentro de premium/discount/equilibrium."""
+    """Function that prints the current dealing range and the price position within premium/discount/equilibrium."""
     if dealing_range_df.empty:
-        print("No se detecto dealing range activo con la configuracion actual.")
+        print("No active dealing range was detected with the current configuration.")
         return
 
     display_columns = [
@@ -332,9 +332,9 @@ def print_dealing_range_summary(dealing_range_df):
 
 
 def print_probability_summary(probability_df):
-    """Funcion que imprime la probabilidad relativa de tomar la liquidez inmediata superior o inferior."""
+    """Function that prints the relative probability of taking the nearest upper or lower liquidity."""
     if probability_df.empty:
-        print("No se pudo estimar probabilidad de liquidez inmediata con la configuracion actual.")
+        print("The probability of immediate liquidity could not be estimated with the current configuration.")
         return
 
     display_columns = [
@@ -369,19 +369,19 @@ def print_probability_summary(probability_df):
 
 
 def _format_liquidity_label(level_row):
-    """Funcion auxiliar que formatea la etiqueta de liquidez para mostrar tipo de nivel y precio exacto."""
+    """Helper function that formats the liquidity label to show the level type and exact price."""
     base_label = level_row["liquidity_label"].replace("_", " ")
     return f"{base_label} [{level_row['liquidity_level']:.2f}]"
 
 
 def _format_fvg_label(fvg_row):
-    """Funcion auxiliar que formatea la etiqueta de FVG mostrando lado y rango de precios del gap."""
+    """Helper function that formats the FVG label to show the side and gap price range."""
     side_label = fvg_row["fvg_label"].replace("_", " ")
     return f"{side_label} [{fvg_row['fvg_low']:.2f} - {fvg_row['fvg_high']:.2f}]"
 
 
 def _format_structure_label(structure_row):
-    """Funcion auxiliar que formatea etiqueta estructural incluyendo tipo de evento, MSS y validacion por volumen."""
+    """Helper function that formats the structural label including event type, MSS, and volume validation."""
     side_label = structure_row["event_side"]
     kind_label = structure_row["event_kind"]
     suffix = "/MSS" if bool(structure_row["is_mss"]) else ""
@@ -393,7 +393,7 @@ def _format_structure_label(structure_row):
 
 
 def _format_dealing_range_label(range_row):
-    """Funcion auxiliar que formatea una etiqueta compacta del dealing range activo y su zona actual."""
+    """Helper function that formats a compact label for the active dealing range and its current zone."""
     return (
         f"{range_row['zone']} | DR "
         f"[{range_row['range_low']:.2f} - {range_row['range_high']:.2f}]"
@@ -401,7 +401,7 @@ def _format_dealing_range_label(range_row):
 
 
 def _format_probability_label(probability_row):
-    """Funcion auxiliar que compacta la lectura de probabilidad del siguiente objetivo de liquidez."""
+    """Helper function that condenses the probability readout for the next liquidity target."""
     side_label = "buy-side" if probability_row["target_side"] == "buy" else "sell-side"
     return (
         f"next {side_label} {probability_row['probability_pct']:.1f}% "
@@ -410,7 +410,7 @@ def _format_probability_label(probability_row):
 
 
 def _get_visible_window_start(df, candle_window=DISPLAY_CANDLE_WINDOW):
-    """Funcion auxiliar que define el indice inicial de la ventana visual del PNG sin alterar el analisis global."""
+    """Helper function that defines the starting index of the PNG viewing window without altering the global analysis."""
     if df.empty:
         return 0
 
@@ -418,7 +418,7 @@ def _get_visible_window_start(df, candle_window=DISPLAY_CANDLE_WINDOW):
 
 
 def _resolve_label_y(target_y, used_y_levels, min_gap, min_y, max_y):
-    """Funcion auxiliar que resuelve colisiones verticales entre etiquetas desplazandolas dentro de limites del grafico."""
+    """Helper function that resolves vertical label collisions by shifting them within the chart bounds."""
     if not used_y_levels:
         used_y_levels.append(target_y)
         return target_y
@@ -453,7 +453,7 @@ def _annotate_right_label(
     max_y,
     x_offset,
 ):
-    """Funcion auxiliar que dibuja anotaciones laterales con flecha y separacion automatica para reducir traslape."""
+    """Helper function that draws side annotations with arrows and automatic spacing to reduce overlap."""
     label_y = _resolve_label_y(
         target_y=y_anchor,
         used_y_levels=used_y_levels,
@@ -499,7 +499,7 @@ def _annotate_structure_label(
     event_side,
     label_index,
 ):
-    """Funcion auxiliar que anota eventos de estructura con flecha diagonal y offset alternado para legibilidad."""
+    """Helper function that annotates structural events with a diagonal arrow and alternating offset for readability."""
     base_direction = 1 if event_side == "bullish" else -1
     if label_index % 2 == 1:
         base_direction *= -1
@@ -548,16 +548,16 @@ def plot_liquidity_chart(
     chart_path=None,
     latest_candle_index=None,
 ):
-    """Funcion principal de visualizacion que renderiza velas, liquidez, FVG, estructura, dealing range y probabilidad en un solo PNG."""
+    """Main visualization function that renders candles, liquidity, FVGs, structure, dealing range, and probability in a single PNG."""
     try:
         import matplotlib.pyplot as plt
         from matplotlib.patches import Rectangle
     except ImportError:
-        print("matplotlib no esta instalado; no se pudo generar la grafica.")
+        print("matplotlib is not installed; the chart could not be generated.")
         return
 
     if df.empty:
-        print("No hay datos de klines para graficar.")
+        print("There is no kline data to plot.")
         return
 
     visible_start = _get_visible_window_start(df)
@@ -863,13 +863,13 @@ def plot_liquidity_chart(
 
     fig.savefig(output_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
-    print(f"Grafica guardada en: {output_path}")
+    print(f"Chart saved to: {output_path}")
 
 
 def parse_args():
-    """Funcion que define y parsea argumentos CLI para controlar simbolo, intervalo, sensibilidad y salida de grafica."""
+    """Function that defines and parses CLI arguments to control symbol, interval, sensitivity, and chart output."""
     parser = argparse.ArgumentParser(
-        description="Detecta puntos basicos de liquidez SMC sobre klines de Binance."
+        description="Detects basic SMC liquidity points from Binance klines."
     )
     parser.add_argument("--symbol", default=DEFAULT_SYMBOL)
     parser.add_argument("--interval", default=DEFAULT_INTERVAL)
@@ -881,18 +881,18 @@ def parse_args():
         "--rows",
         type=int,
         default=20,
-        help="Numero de filas finales a imprimir.",
+        help="Number of final rows to print.",
     )
     parser.add_argument(
         "--chart-path",
         default=None,
-        help="Ruta del archivo PNG donde se guardara la grafica.",
+        help="Path to the PNG file where the chart will be saved.",
     )
     return parser.parse_args()
 
 
 def main():
-    """Funcion principal que ejecuta todo el flujo: descarga datos, calcula tablas SMC, imprime resumenes y genera grafica."""
+    """Main function that runs the full flow: downloads data, calculates SMC tables, prints summaries, and generates the chart."""
     args = parse_args()
     df = get_klines(
         symbol=args.symbol,

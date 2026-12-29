@@ -1,0 +1,9 @@
+2026-06-09
+
+Session summary:
+- Reviewed the `smc_analytics` project structure and confirmed the main files are `smc_liquidity.py`, `smc_liquidity_monitor.py`, `smc_liquidity_monitor_db.py`, and `README.md`.
+- Confirmed there was no existing project-local `AGENTS.md` or `PLAN.md`, so project documentation was bootstrapped from the current codebase.
+- Documented the live Binance workflow and the MySQL-backed workflow as the two supported operating paths.
+- Recorded current defaults, including the live monitor defaulting to `ONDOUSDT` on `4h` and the DB monitor defaulting to `BTCUSDT` on `5m`.
+- Added a session recovery read order so future work can rebuild context quickly from docs before touching code.
+- Added a project plan covering architecture, current behavior goals, output schema dependencies, known risks, and recommended next improvements.

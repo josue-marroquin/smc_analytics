@@ -93,32 +93,32 @@ STRUCTURE_SIDE_ORDER = ("bullish", "bearish")
 
 
 def _empty_liquidity_table():
-    """Funcion auxiliar que crea una tabla vacia con el esquema esperado para niveles de liquidez."""
+    """Helper function that creates an empty table with the expected schema for liquidity levels."""
     return pd.DataFrame(columns=LIQUIDITY_COLUMNS)
 
 
 def _empty_fvg_table():
-    """Funcion auxiliar que crea una tabla vacia con el esquema esperado para Fair Value Gaps."""
+    """Helper function that creates an empty table with the expected schema for Fair Value Gaps."""
     return pd.DataFrame(columns=FVG_COLUMNS)
 
 
 def _empty_market_structure_table():
-    """Funcion auxiliar que crea una tabla vacia con el esquema esperado para eventos de estructura."""
+    """Helper function that creates an empty table with the expected schema for market structure events."""
     return pd.DataFrame(columns=MARKET_STRUCTURE_COLUMNS)
 
 
 def _empty_dealing_range_table():
-    """Funcion auxiliar que crea una tabla vacia con el esquema esperado para dealing range y premium/discount."""
+    """Helper function that creates an empty table with the expected schema for the dealing range and premium/discount."""
     return pd.DataFrame(columns=DEALING_RANGE_COLUMNS)
 
 
 def _empty_liquidity_probability_table():
-    """Funcion auxiliar que crea una tabla vacia con el esquema esperado para probabilidades de tomar liquidez inmediata."""
+    """Helper function that creates an empty table with the expected schema for immediate liquidity-taking probabilities."""
     return pd.DataFrame(columns=LIQUIDITY_PROBABILITY_COLUMNS)
 
 
 def _is_swing_high(highs, index, left, right):
-    """Funcion auxiliar que valida si un punto es swing high comparando su maximo contra velas vecinas izquierda/derecha."""
+    """Helper function that validates whether a point is a swing high by comparing its high against neighboring left/right candles."""
     if index < left or index + right >= len(highs):
         return False
 
@@ -129,7 +129,7 @@ def _is_swing_high(highs, index, left, right):
 
 
 def _is_swing_low(lows, index, left, right):
-    """Funcion auxiliar que valida si un punto es swing low comparando su minimo contra velas vecinas izquierda/derecha."""
+    """Helper function that validates whether a point is a swing low by comparing its low against neighboring left/right candles."""
     if index < left or index + right >= len(lows):
         return False
 
@@ -140,7 +140,7 @@ def _is_swing_low(lows, index, left, right):
 
 
 def find_swing_points(df, swing_window=2):
-    """Funcion que etiqueta cada vela con banderas de swing high/swing low para construir estructura del mercado."""
+    """Function that tags each candle with swing high/swing low flags to build market structure."""
     if df.empty or len(df) < (swing_window * 2) + 1:
         result = df.copy()
         result["swing_high"] = False
@@ -163,7 +163,7 @@ def find_swing_points(df, swing_window=2):
 
 
 def _detect_sweep(df, row_position, side, level):
-    """Funcion auxiliar que detecta si un nivel de liquidez fue barrido por velas futuras y devuelve su primer timestamp."""
+    """Helper function that detects whether a liquidity level was swept by future candles and returns its first timestamp."""
     future = df.iloc[row_position + 1 :]
     if future.empty:
         return False, pd.NaT
@@ -180,7 +180,7 @@ def _detect_sweep(df, row_position, side, level):
 
 
 def _touch_count(previous_levels, current_level, tolerance_pct):
-    """Funcion auxiliar que cuenta toques en niveles similares para estimar densidad de liquidez en un rango de tolerancia."""
+    """Helper function that counts touches on similar levels to estimate liquidity density within a tolerance range."""
     if not previous_levels:
         return 1
 
@@ -192,7 +192,7 @@ def _touch_count(previous_levels, current_level, tolerance_pct):
 
 
 def _detect_fvg_fill(df, row_position, side, lower_bound, upper_bound):
-    """Funcion auxiliar que verifica si un FVG fue llenado totalmente despues de su creacion y retorna el primer llenado."""
+    """Helper function that checks whether an FVG was fully filled after creation and returns the first fill."""
     future = df.iloc[row_position + 1 :]
     if future.empty:
         return False, pd.NaT
@@ -216,7 +216,7 @@ def _confirmed_break_metrics(
     min_body_ratio=0.5,
     min_close_position=0.6,
 ):
-    """Funcion auxiliar que confirma ruptura estructural con calidad de vela (cierre, cuerpo, posicion y buffer minimo)."""
+    """Helper function that confirms a structural break using candle quality metrics (close, body, position, and minimum buffer)."""
     if level is None:
         return False, np.nan
 
@@ -249,7 +249,7 @@ def _confirmed_break_metrics(
 
 
 def _latest_swing(levels):
-    """Funcion auxiliar que devuelve el swing mas reciente disponible o None si no existe contexto."""
+    """Helper function that returns the most recent available swing, or None if no context exists."""
     if not levels:
         return None
 
@@ -257,7 +257,7 @@ def _latest_swing(levels):
 
 
 def _add_volume_features(df, volume_window=20, min_volume_ratio=1.2):
-    """Funcion auxiliar que agrega indicadores de volumen (SMA, ratio, zscore y confirmacion) sobre un DataFrame de velas."""
+    """Helper function that adds volume indicators (SMA, ratio, z-score, and confirmation) to a candle DataFrame."""
     result = df.copy()
     rolling_volume = result["volume"].rolling(volume_window)
     result["volume_sma"] = rolling_volume.mean()
@@ -276,7 +276,7 @@ def build_smc_liquidity_table(
     major_window=5,
     tolerance_pct=0.001,
 ):
-    """Funcion que construye la tabla de liquidez SMC (major/minor buy/sell), incluyendo barridos y distancia al precio actual."""
+    """Function that builds the SMC liquidity table (major/minor buy/sell), including sweeps and distance from the current price."""
     required_columns = {"time", "high", "low", "close"}
     if df.empty or not required_columns.issubset(df.columns):
         return _empty_liquidity_table()
@@ -333,7 +333,7 @@ def build_smc_liquidity_table(
 
 
 def build_fvg_table(df, min_gap_pct=0.0):
-    """Funcion que detecta Fair Value Gaps alcistas/bajistas, calcula su tamano y marca si el gap fue llenado."""
+    """Function that detects bullish/bearish Fair Value Gaps, calculates their size, and marks whether the gap was filled."""
     required_columns = {"time", "high", "low", "close"}
     if len(df) < 3 or not required_columns.issubset(df.columns):
         return _empty_fvg_table()
@@ -433,7 +433,7 @@ def build_market_structure_table(
     min_volume_ratio=1.2,
     require_volume_confirmation=False,
 ):
-    """Funcion que detecta eventos BOS/CHoCH/MSS con niveles protegidos y filtro opcional por confirmacion de volumen."""
+    """Function that detects BOS/CHoCH/MSS events with protected levels and an optional volume-confirmation filter."""
     required_columns = {"time", "open", "high", "low", "close", "volume"}
     if df.empty or not required_columns.issubset(df.columns):
         return _empty_market_structure_table()
@@ -697,7 +697,7 @@ def build_market_structure_table(
 
 
 def build_dealing_range_table(df, swing_window=2, equilibrium_band_pct=5.0):
-    """Funcion que calcula el dealing range activo y clasifica el precio actual en premium, discount o equilibrium."""
+    """Function that calculates the active dealing range and classifies the current price as premium, discount, or equilibrium."""
     required_columns = {"time", "high", "low", "close"}
     if df.empty or not required_columns.issubset(df.columns):
         return _empty_dealing_range_table()
@@ -775,7 +775,7 @@ def build_dealing_range_table(df, swing_window=2, equilibrium_band_pct=5.0):
 
 
 def _latest_non_empty_row(source_df, time_column):
-    """Funcion auxiliar que devuelve la fila mas reciente de una tabla basada en su columna temporal."""
+    """Helper function that returns the most recent row from a table based on its time column."""
     if source_df.empty:
         return None
 
@@ -783,7 +783,7 @@ def _latest_non_empty_row(source_df, time_column):
 
 
 def _recent_rows_by_candle_index(source_df, latest_candle_index, candle_lookback):
-    """Funcion auxiliar que filtra una tabla por una ventana reciente de velas manteniendo el contexto operativo actual."""
+    """Helper function that filters a table to a recent candle window while preserving the current operational context."""
     if source_df.empty or candle_lookback is None:
         return source_df.copy()
 
@@ -796,7 +796,7 @@ def _recent_rows_by_candle_index(source_df, latest_candle_index, candle_lookback
 
 
 def _nearest_liquidity_target(liquidity_df, side, current_price):
-    """Funcion auxiliar que obtiene el nivel de liquidez no barrido mas cercano por encima o debajo del precio actual."""
+    """Helper function that gets the nearest unswept liquidity level above or below the current price."""
     if liquidity_df.empty:
         return None
 
@@ -829,7 +829,7 @@ def _nearest_liquidity_target(liquidity_df, side, current_price):
 
 
 def _context_bias_from_structure(latest_structure_row, side):
-    """Funcion auxiliar que transforma el ultimo evento estructural en un sesgo direccional cuantificable."""
+    """Helper function that turns the latest structural event into a quantifiable directional bias."""
     if latest_structure_row is None:
         return 0.0
 
@@ -855,7 +855,7 @@ def _context_bias_from_structure(latest_structure_row, side):
 
 
 def _context_bias_from_dealing_range(latest_range_row, side):
-    """Funcion auxiliar que convierte la zona premium/discount actual en sesgo de probabilidad hacia el siguiente objetivo."""
+    """Helper function that converts the current premium/discount zone into a probability bias toward the next target."""
     if latest_range_row is None:
         return 0.0
 
@@ -868,7 +868,7 @@ def _context_bias_from_dealing_range(latest_range_row, side):
 
 
 def _context_bias_from_fvg(fvg_df, current_price, side):
-    """Funcion auxiliar que mide soporte direccional usando los FVG recientes y su ubicacion respecto al precio actual."""
+    """Helper function that measures directional support using recent FVGs and their location relative to the current price."""
     if fvg_df.empty:
         return 0.0
 
@@ -903,7 +903,7 @@ def build_immediate_liquidity_probability_table(
     dealing_range_df,
     candle_lookback=120,
 ):
-    """Funcion que estima la probabilidad relativa de tomar la liquidez inmediata superior o inferior usando confluencias SMC."""
+    """Function that estimates the relative probability of taking the nearest upper or lower liquidity using SMC confluences."""
     required_columns = {"close", "high", "low"}
     if df.empty or not required_columns.issubset(df.columns):
         return _empty_liquidity_probability_table()
@@ -996,7 +996,7 @@ def select_recent_liquidity_levels(
     levels_per_group=1,
     prefer_unswept=True,
 ):
-    """Funcion que selecciona niveles de liquidez recientes por lado/rango priorizando niveles no barridos."""
+    """Function that selects recent liquidity levels by side/rank while prioritizing unswept levels."""
     if liquidity_df.empty:
         return liquidity_df.copy()
 
@@ -1041,7 +1041,7 @@ def select_recent_fvg_levels(
     zones_per_side=2,
     prefer_unfilled=True,
 ):
-    """Funcion que selecciona FVG recientes por lado priorizando zonas no llenadas."""
+    """Function that selects recent FVGs by side while prioritizing unfilled zones."""
     if fvg_df.empty:
         return fvg_df.copy()
 
@@ -1081,7 +1081,7 @@ def select_recent_structure_events(
     structure_df,
     events_per_side=3,
 ):
-    """Funcion que selecciona eventos estructurales recientes por direccion para simplificar visualizacion y lectura."""
+    """Function that selects recent structural events by direction to simplify visualization and reading."""
     if structure_df.empty:
         return structure_df.copy()
 
@@ -1106,7 +1106,7 @@ def select_recent_structure_events(
 
 
 def select_latest_dealing_range(dealing_range_df, rows=1):
-    """Funcion que retorna el dealing range mas reciente para mostrar el contexto premium/discount vigente."""
+    """Function that returns the most recent dealing range to show the current premium/discount context."""
     if dealing_range_df.empty:
         return dealing_range_df.copy()
 
